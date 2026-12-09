@@ -1,0 +1,14 @@
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Arial,Helvetica,sans-serif;background:#eef2f6;color:#172b43}
+body{min-height:100vh;display:grid;place-items:center;padding:22px}
+.shell{width:min(100%,470px);background:#fff;border-radius:25px;padding:34px 27px 26px;text-align:center;box-shadow:0 14px 42px rgba(16,39,66,.13);border-top:8px solid #d7a83c}
+.emblem{width:112px;height:112px;margin:4px auto 18px;border-radius:25px;overflow:hidden;box-shadow:0 5px 16px rgba(20,45,75,.16)}
+.emblem img{width:100%;height:100%;display:block}
+.eyebrow{font-size:11px;letter-spacing:3px;font-weight:700;color:#9a7426;margin:0 0 9px}
+h1{font-size:clamp(25px,7vw,33px);line-height:1.12;margin:0;color:#142d4b;letter-spacing:.3px}
+.subtitle{margin:10px 0 22px;color:#65758a;font-size:15px}
+.rule{height:1px;background:#e6ebf1;margin:0 0 22px}
+.message{font-size:15px;line-height:1.55;color:#45566b;margin:0 auto 23px;max-width:330px}
+.launch{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:17px 14px;border-radius:12px;background:#163d68;color:#fff;text-decoration:none;font-size:14px;font-weight:700;letter-spacing:.6px;box-shadow:0 5px 13px rgba(22,61,104,.2)}
+.launch:active{transform:translateY(1px)}
+.signin{font-size:12px;line-height:1.5;color:#718096;margin:17px 4px 26px}
+.foot{font-size:10px;letter-spacing:2.5px;color:#9a7426;font-weight:700;margin:0}

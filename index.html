@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142D4B">
+  <meta name="description" content="MAQ Coaching Depot railway operations launcher">
+  <title>MAQ COACHING DEPOT</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="shell">
+    <div class="emblem"><img src="icons/icon-192.png" alt="MAQ railway emblem"></div>
+    <p class="eyebrow">RAILWAY OPERATIONS</p>
+    <h1>MAQ COACHING DEPOT</h1>
+    <p class="subtitle">Mangalore Coaching Depot</p>
+    <div class="rule"></div>
+    <p class="message">Open the existing railway operations application using your Google account.</p>
+    <a class="launch" href="https://script.google.com/macros/s/AKfycbw8Dd5RiCIe_7vFczakhISahFX26NNUqDozce5D1utkKmd-vzK_JAEA3arOf4v0uXYh8A/exec">OPEN MAQ APPLICATION <span aria-hidden="true">↗</span></a>
+    <p class="signin">Google sign-in may be required. Access is governed by the Apps Script deployment and its authorization checks.</p>
+    <p class="foot">MAQ • COACHING DEPOT</p>
+  </main>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(err => console.error("Service worker registration failed:", err));
+      });
+    }
+  </script>
+</body>
+</html>
