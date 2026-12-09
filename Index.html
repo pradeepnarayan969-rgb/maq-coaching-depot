@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body{font-family:Arial,sans-serif;background:#f4f6f8;margin:0;padding:24px;color:#202124}
+    .panel{max-width:720px;margin:0 auto;background:#fff;padding:26px;border-radius:12px;box-shadow:0 2px 12px #00000012}
+    h1{font-size:23px;margin:0 0 8px} .sub{color:#5f6368;line-height:1.5;margin-bottom:22px}
+    label{display:block;font-weight:600;margin:18px 0 7px}
+    input[type=text],input[type=file]{box-sizing:border-box;width:100%;padding:12px;border:1px solid #c7cbd1;border-radius:7px;background:#fff}
+    .hint{font-size:12px;color:#687078;line-height:1.45;margin-top:6px}
+    button{margin-top:18px;padding:12px 18px;border:0;border-radius:7px;background:#1769d2;color:white;font-weight:600;cursor:pointer}
+    button:disabled{opacity:.55;cursor:wait}
+    .status{margin-top:18px;padding:12px;border-radius:7px;white-space:pre-wrap;line-height:1.5;display:none}
+    .ok{display:block;background:#e8f5e9;color:#1b5e20}.err{display:block;background:#fce8e6;color:#b3261e}
+    .warning{margin-top:20px;padding:12px;background:#fff7e0;border-radius:7px;font-size:13px;line-height:1.5}
+    .divider{border:0;border-top:1px solid #e5e7eb;margin:24px 0}
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <h1>Excel to Google Sheets Converter</h1>
+    <div class="sub">Import an Excel workbook and replace the worksheets in your selected master Google Sheet.</div>
+
+    <label for="target">Destination master Google Sheet URL or ID</label>
+    <input id="target" type="text" placeholder="Paste the Google Sheets URL or spreadsheet ID">
+    <div class="hint">The destination spreadsheet must already exist, and the Google account running this app must have Editor access.</div>
+
+    <hr class="divider">
+
+    <label for="file">1. Select Excel file from this computer or USB drive</label>
+    <input id="file" type="file" accept=".xlsx,.xls,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+    <div class="hint">When the file window opens, select This PC / the USB drive / external hard disk and choose the Excel workbook.</div>
+    <button id="uploadBtn" onclick="uploadFile()">Convert selected Excel file</button>
+
+    <hr class="divider">
+
+    <label for="source">2. Import from Google Drive or an external download link</label>
+    <input id="source" type="text" placeholder="Paste Google Drive file URL/ID or a direct-download URL">
+    <div class="hint">Google Drive files accessible to the deploying account are supported. Public/direct-download links may work for other services. Private OneDrive/Dropbox links need separate authorisation integration.</div>
+    <button id="linkBtn" onclick="importLink()">Import from link</button>
+
+    <div id="status" class="status"></div>
+    <div class="warning"><b>Important:</b> This operation replaces the existing worksheets in the destination master spreadsheet. Make a backup before the first test. Excel features that Google Sheets does not support may change or be lost during conversion.</div>
+  </div>
+
+<script>
+  function setBusy(busy) {
+    document.getElementById('uploadBtn').disabled = busy;
+    document.getElementById('linkBtn').disabled = busy;
+  }
+  function showStatus(message, ok) {
+    const el = document.getElementById('status');
+    el.className = 'status ' + (ok ? 'ok' : 'err');
+    el.textContent = message;
+  }
+  function targetId() {
+    const value = document.getElementById('target').value.trim();
+    if (!value) throw new Error('Please enter the destination master Google Sheet URL or ID.');
+    return value;
+  }
+  function displayResult(result) {
+    showStatus(result.message + '\n\nDestination: ' + result.spreadsheetName +
+      '\nWorksheets imported: ' + result.sheetCount +
+      '\n\nWorksheets:\n' + result.sheetNames.join('\n') +
+      '\n\nOpen master spreadsheet:\n' + result.spreadsheetUrl, true);
+  }
+  function uploadFile() {
+    let destination;
+    try { destination = targetId(); } catch(e) { showStatus(e.message, false); return; }
+    const file = document.getElementById('file').files[0];
+    if (!file) { showStatus('Please select an Excel file first.', false); return; }
+    setBusy(true);
+    showStatus('Reading file and converting it. Please wait...', true);
+    const reader = new FileReader();
+    reader.onload = function(event) {
+      google.script.run
+        .withSuccessHandler(function(result){setBusy(false);displayResult(result);})
+        .withFailureHandler(function(error){setBusy(false);showStatus(error.message || String(error),false);})
+        .importUploadedExcel(event.target.result, file.name, destination);
+    };
+    reader.onerror = function(){setBusy(false);showStatus('The selected file could not be read.',false);};
+    reader.readAsDataURL(file);
+  }
+  function importLink() {
+    let destination;
+    try { destination = targetId(); } catch(e) { showStatus(e.message, false); return; }
+    const source = document.getElementById('source').value.trim();
+    if (!source) { showStatus('Please enter a source link or Google Drive file ID.', false); return; }
+    setBusy(true);
+    showStatus('Downloading and converting the workbook. Please wait...', true);
+    google.script.run
+      .withSuccessHandler(function(result){setBusy(false);displayResult(result);})
+      .withFailureHandler(function(error){setBusy(false);showStatus(error.message || String(error),false);})
+      .importFromLink(source, destination);
+  }
+</script>
+</body>
+</html>
